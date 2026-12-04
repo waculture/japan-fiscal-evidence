@@ -1,8 +1,9 @@
-run at 2026-12-04T13:19:28+00:00
-ESTAT_APP_ID length=19
-[e-Stat] estat_cpi_core_core: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
-[e-Stat] estat_cpi_long: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
-[e-Stat] estat_lfs_unemployment: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
+run at 2026-12-04T13:38:59+00:00
+ESTAT_APP_ID length=40
+[e-Stat] estat_cpi_core_core: 3 tables
+[e-Stat] estat_cpi_long: STATUS=1 正常に終了しましたが、該当データはありませんでした。
+[e-Stat] estat_cpi_timeseries: STATUS=1 正常に終了しましたが、該当データはありませんでした。
+[e-Stat] estat_lfs_unemployment: 28 tables
 [page] https://www.boj.or.jp/research/research_data/gap/index.htm -> HTTP 200
 [page] boj_gap_links: 2 file links
 [excel] boj_gap_excel_preview: sheets=['data1', 'data2']
