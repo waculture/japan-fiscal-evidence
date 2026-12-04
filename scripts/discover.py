@@ -124,6 +124,35 @@ def dump_csv(url: str, fname: str) -> None:
         log(f"[csv] {fname}: ERROR {type(e).__name__}: {e}")
 
 
+def estat_meta(app_id: str, stats_data_id: str) -> None:
+    url = "https://api.e-stat.go.jp/rest/3.0/app/json/getMetaInfo"
+    try:
+        r = requests.get(url, params={"appId": app_id, "statsDataId": stats_data_id}, headers=UA, timeout=60)
+        r.raise_for_status()
+        root = r.json()["GET_META_INFO"]
+        if root["RESULT"]["STATUS"] != 0:
+            log(f"[meta] {stats_data_id}: {root['RESULT'].get('ERROR_MSG')}")
+            return
+        info = root["METADATA_INF"]
+        objs = info["CLASS_INF"]["CLASS_OBJ"]
+        if isinstance(objs, dict):
+            objs = [objs]
+        parts = [f"statsDataId: {stats_data_id}", f"title: {text_of(info['TABLE_INF'].get('TITLE'))}", ""]
+        for o in objs:
+            cls = o.get("CLASS", [])
+            if isinstance(cls, dict):
+                cls = [cls]
+            parts.append(f"===== {o.get('@id')} {o.get('@name')} ({len(cls)} codes) =====")
+            show = cls if o.get("@id") != "time" else cls[:5] + [{"@code": "...", "@name": "..."}] + cls[-5:]
+            for c in show:
+                parts.append(f"{c.get('@code')}\t{c.get('@name')}\t{c.get('@level', '')}\t{c.get('@parentCode', '')}")
+            parts.append("")
+        (OUT / f"estat_meta_{stats_data_id}.txt").write_text("\n".join(parts), encoding="utf-8")
+        log(f"[meta] {stats_data_id}: {[(o.get('@id'), o.get('@name')) for o in objs]}")
+    except Exception as e:  # noqa: BLE001
+        log(f"[meta] {stats_data_id}: ERROR {type(e).__name__}: {e}")
+
+
 def main() -> int:
     app_id = os.environ.get("ESTAT_APP_ID", "").strip()
     log(f"ESTAT_APP_ID length={len(app_id)}")
@@ -136,6 +165,9 @@ def main() -> int:
         estat_list(app_id, "00200573", "時系列", "estat_cpi_timeseries")
         # 労働力調査（statsCode 00200531）
         estat_list(app_id, "00200531", "完全失業率", "estat_lfs_unemployment")
+        # 消費者物価指数の表の構造（2025年基準・2020年基準）
+        estat_meta(app_id, "0004052037")
+        estat_meta(app_id, "0003427113")
 
     # 日本銀行：需給ギャップ
     boj_links = list_links("https://www.boj.or.jp/research/research_data/gap/index.htm", "boj_gap_links")
