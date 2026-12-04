@@ -133,6 +133,7 @@ def main() -> int:
         # 消費者物価指数（statsCode 00200573）
         estat_list(app_id, "00200573", "生鮮食品及びエネルギーを除く", "estat_cpi_core_core")
         estat_list(app_id, "00200573", "長期時系列", "estat_cpi_long")
+        estat_list(app_id, "00200573", "時系列", "estat_cpi_timeseries")
         # 労働力調査（statsCode 00200531）
         estat_list(app_id, "00200531", "完全失業率", "estat_lfs_unemployment")
 
