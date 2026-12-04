@@ -1,0 +1,23 @@
+{
+  "cpi": {
+    "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0004052037&cdArea=00000&cdCat01=0001,0161,0178&cdTab=1,3",
+    "file": "data/raw/estat_cpi_2025base_national_monthly.csv",
+    "retrieved_at": "2026-12-04T13:50:13+00:00",
+    "sha256": "d0790300e5ac23e85fc1843b7a2ab649eeb743cabd1369dd57ade0c1a13eb8cf",
+    "note": "総務省 消費者物価指数（2025年基準）全国・月次。appIdは記録しない"
+  },
+  "boj_gap": {
+    "url": "https://www.boj.or.jp/research/research_data/gap/gap.xlsx",
+    "file": "data/raw/boj_gap.xlsx",
+    "retrieved_at": "2026-12-04T13:50:13+00:00",
+    "sha256": "924afcdfbd6f4ac58601963306455a0b239375c969ddb524e401b03bbf23ea8c",
+    "note": "日本銀行調査統計局 需給ギャップ・潜在成長率および労働需給関連指標"
+  },
+  "boj_fof": {
+    "url": "https://www.stat-search.boj.or.jp/info/fof.zip",
+    "file": "data/raw/boj_fof.zip",
+    "retrieved_at": "2026-12-04T13:50:14+00:00",
+    "sha256": "b568312b09c43c50c735357cbd1f64379d6ce42dc7fd5456642f1964f6181b39",
+    "note": "日本銀行 資金循環統計 一括ダウンロード（zip本体はリポジトリに含めない）"
+  }
+}
