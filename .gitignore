@@ -4,3 +4,4 @@ __pycache__/
 .env
 .ipynb_checkpoints/
 data/raw/boj_fof.zip
+data/raw/boj_cgpiren_m.zip

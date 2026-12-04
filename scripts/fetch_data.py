@@ -190,10 +190,43 @@ def fetch_cao_gdp() -> None:
     record("cao_gdp", url, path, f"内閣府 四半期別GDP速報 名目原系列（掲載ページ：{menu}）")
 
 
+def fetch_boj_cgpi() -> None:
+    """日本銀行 企業物価指数（接続指数、月次）と系列一覧。"""
+    import re
+    import zipfile
+
+    for url, name in [
+        ("https://www.stat-search.boj.or.jp/info/cgpiren_m_jp.zip", "boj_cgpiren_m.zip"),
+        ("https://www.stat-search.boj.or.jp/info/PRList.xlsx", "boj_pr_list.xlsx"),
+    ]:
+        r = requests.get(url, headers=UA, timeout=300)
+        r.raise_for_status()
+        (RAW / name).write_bytes(r.content)
+        record(name.split(".")[0], url, RAW / name, "日本銀行 企業物価指数")
+
+    parts = []
+    with zipfile.ZipFile(RAW / "boj_cgpiren_m.zip") as z:
+        for i in z.infolist():
+            parts.append(f"##### {i.filename}\t{i.file_size}")
+            with z.open(i) as fh:
+                parts.append(fh.read(4000).decode("cp932", errors="replace"))
+    (RAW / "boj_cgpiren_listing.txt").write_text("\n".join(parts), encoding="utf-8")
+
+    sheets = pd.read_excel(RAW / "boj_pr_list.xlsx", sheet_name=None, header=None, dtype=str)
+    hits = []
+    for sh, df in sheets.items():
+        for _, row in df.iterrows():
+            cells = [str(c) for c in row.tolist() if isinstance(c, str)]
+            joined = " | ".join(cells)
+            if "輸入物価" in joined and "総平均" in joined:
+                hits.append({"sheet": sh, "text": joined[:500]})
+    pd.DataFrame(hits).to_csv(RAW / "boj_pr_import_candidates.csv", index=False, encoding="utf-8")
+
+
 def main() -> int:
     errors = []
     app_id = os.environ.get("ESTAT_APP_ID", "").strip()
-    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof), ("boj_fof_gov", fetch_boj_fof_gov), ("cao_gdp", fetch_cao_gdp)]
+    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof), ("boj_fof_gov", fetch_boj_fof_gov), ("cao_gdp", fetch_cao_gdp), ("boj_cgpi", fetch_boj_cgpi)]
     for name, job in jobs:
         try:
             job()
