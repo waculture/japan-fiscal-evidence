@@ -1,6 +1,6 @@
 # H5 結果：2022年以降のインフレは需要過剰か、供給ショックか
 
-自動生成：2026-12-04T16:53:30+00:00（`analysis/h5_supply_shock.py`）
+自動生成：2026-12-04T16:54:18+00:00（`analysis/h5_supply_shock.py`）
 
 判定基準は [`PREREGISTRATION.md`](../../PREREGISTRATION.md) の H5 に従います。
 
@@ -83,8 +83,8 @@ H2aと同じ式を2021年第4四半期までのデータで推計し、2022年�
 Dep. Variable:                   infl   R-squared:                       0.915
 Model:                            OLS   Adj. R-squared:                  0.912
 Method:                 Least Squares   F-statistic:                     210.7
-Date:                Sat, 05 Dec 2026   Prob (F-statistic):           5.53e-69
-Time:                        01:53:30   Log-Likelihood:                -56.272
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           5.53e-69
+Time:                        16:54:18   Log-Likelihood:                -56.272
 No. Observations:                 152   AIC:                             126.5
 Df Residuals:                     145   BIC:                             147.7
 Df Model:                           6                                         
@@ -118,8 +118,8 @@ Notes:
 Dep. Variable:                   infl   R-squared:                       0.915
 Model:                            OLS   Adj. R-squared:                  0.911
 Method:                 Least Squares   F-statistic:                     234.4
-Date:                Sat, 05 Dec 2026   Prob (F-statistic):           1.25e-81
-Time:                        01:53:30   Log-Likelihood:                -83.057
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           1.25e-81
+Time:                        16:54:18   Log-Likelihood:                -83.057
 No. Observations:                 171   AIC:                             182.1
 Df Residuals:                     163   BIC:                             207.2
 Df Model:                           7                                         
