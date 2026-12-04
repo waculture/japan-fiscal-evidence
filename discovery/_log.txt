@@ -1,0 +1,11 @@
+run at 2026-12-04T13:14:13+00:00
+[e-Stat] estat_cpi_core_core: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
+[e-Stat] estat_cpi_long: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
+[e-Stat] estat_lfs_unemployment: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
+[page] https://www.boj.or.jp/research/research_data/gap/index.htm -> HTTP 200
+[page] boj_gap_links: 2 file links
+[excel] boj_gap_excel_preview: sheets=['data1', 'data2']
+[page] https://www5.cao.go.jp/keizai3/getsurei/getsurei-index.html -> HTTP 200
+[page] cao_getsurei_links: 149 file links
+[page] https://www5.cao.go.jp/keizai3/shihyo/index.html -> HTTP 200
+[page] cao_shihyo_links: 249 file links
