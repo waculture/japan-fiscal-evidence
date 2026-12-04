@@ -5,3 +5,4 @@ __pycache__/
 .ipynb_checkpoints/
 data/raw/boj_fof.zip
 data/raw/boj_cgpiren_m.zip
+data/raw/boj_cgpi_m.zip

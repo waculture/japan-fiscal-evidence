@@ -223,10 +223,63 @@ def fetch_boj_cgpi() -> None:
     pd.DataFrame(hits).to_csv(RAW / "boj_pr_import_candidates.csv", index=False, encoding="utf-8")
 
 
+IMPORT_PRICE_CODE = "PRCG20_2600000000"  # 輸入物価指数 円ベース 総平均（2020年基準）
+
+
+def _extract_wide(text: str, code: str, source: str) -> list[dict]:
+    import csv
+
+    rows = list(csv.reader(io.StringIO(text)))
+    header = None
+    out = []
+    for r in rows:
+        if not r:
+            continue
+        if header is None and len(r) > 3 and r[3].strip().isdigit():
+            header = r
+            continue
+        if r[0].strip() == code and header is not None:
+            for per, val in zip(header[3:], r[3:]):
+                if per.strip() and val.strip():
+                    out.append({"source": source, "code": code, "name": r[2], "period": per.strip(), "value": val.strip()})
+    return out
+
+
+def fetch_boj_import_price() -> None:
+    """輸入物価指数（円ベース、総平均）を、固定基準の月次データと接続指数ファイルから抜き出す。"""
+    import zipfile
+
+    out: list[dict] = []
+    heads = []
+    url_zip = "https://www.stat-search.boj.or.jp/info/cgpi_m_jp.zip"
+    r = requests.get(url_zip, headers=UA, timeout=300)
+    r.raise_for_status()
+    (RAW / "boj_cgpi_m.zip").write_bytes(r.content)
+    with zipfile.ZipFile(RAW / "boj_cgpi_m.zip") as z:
+        for i in z.infolist():
+            txt = z.read(i).decode("cp932", errors="replace")
+            heads.append(f"##### {i.filename}\n" + txt[:1500])
+            out += _extract_wide(txt, IMPORT_PRICE_CODE, i.filename)
+    for url in [
+        "https://www.stat-search.boj.or.jp/info/cgpilink1.csv",
+        "https://www.stat-search.boj.or.jp/info/cgpilink2.csv",
+    ]:
+        rr = requests.get(url, headers=UA, timeout=120)
+        rr.raise_for_status()
+        txt = rr.content.decode("cp932", errors="replace")
+        heads.append(f"##### {url}\n" + txt[:3000])
+        out += _extract_wide(txt, IMPORT_PRICE_CODE, url.split("/")[-1])
+    (RAW / "boj_cgpi_heads.txt").write_text("\n".join(heads), encoding="utf-8")
+    path = RAW / "boj_import_price_yen.csv"
+    pd.DataFrame(out).to_csv(path, index=False, encoding="utf-8")
+    record("boj_import_price", url_zip + " / cgpilink1.csv / cgpilink2.csv", path,
+           f"日本銀行 企業物価指数：輸入物価指数 円ベース 総平均（{IMPORT_PRICE_CODE}）")
+
+
 def main() -> int:
     errors = []
     app_id = os.environ.get("ESTAT_APP_ID", "").strip()
-    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof), ("boj_fof_gov", fetch_boj_fof_gov), ("cao_gdp", fetch_cao_gdp), ("boj_cgpi", fetch_boj_cgpi)]
+    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof), ("boj_fof_gov", fetch_boj_fof_gov), ("cao_gdp", fetch_cao_gdp), ("boj_import_price", fetch_boj_import_price)]
     for name, job in jobs:
         try:
             job()
