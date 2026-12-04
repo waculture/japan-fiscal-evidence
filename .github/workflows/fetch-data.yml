@@ -43,7 +43,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data reports || true
+          for d in data reports; do if [ -d "$d" ]; then git add "$d"; fi; done
           git diff --cached --quiet || git commit -m "data: automated update"
           git pull --rebase origin main
           git push
