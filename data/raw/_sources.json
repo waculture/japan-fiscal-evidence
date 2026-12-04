@@ -2,42 +2,42 @@
   "cpi": {
     "url": "https://api.e-stat.go.jp/rest/3.0/app/json/getStatsData?statsDataId=0004052037&cdArea=00000&cdCat01=0001,0161,0178&cdTab=1,3",
     "file": "data/raw/estat_cpi_2025base_national_monthly.csv",
-    "retrieved_at": "2026-12-04T14:29:23+00:00",
+    "retrieved_at": "2026-12-04T14:30:35+00:00",
     "sha256": "d0790300e5ac23e85fc1843b7a2ab649eeb743cabd1369dd57ade0c1a13eb8cf",
     "note": "総務省 消費者物価指数（2025年基準）全国・月次。appIdは記録しない"
   },
   "boj_gap": {
     "url": "https://www.boj.or.jp/research/research_data/gap/gap.xlsx",
     "file": "data/raw/boj_gap.xlsx",
-    "retrieved_at": "2026-12-04T14:29:24+00:00",
+    "retrieved_at": "2026-12-04T14:30:36+00:00",
     "sha256": "924afcdfbd6f4ac58601963306455a0b239375c969ddb524e401b03bbf23ea8c",
     "note": "日本銀行調査統計局 需給ギャップ・潜在成長率および労働需給関連指標"
   },
   "boj_fof": {
     "url": "https://www.stat-search.boj.or.jp/info/fof.zip",
     "file": "data/raw/boj_fof.zip",
-    "retrieved_at": "2026-12-04T14:29:24+00:00",
+    "retrieved_at": "2026-12-04T14:30:37+00:00",
     "sha256": "b568312b09c43c50c735357cbd1f64379d6ce42dc7fd5456642f1964f6181b39",
     "note": "日本銀行 資金循環統計 一括ダウンロード（zip本体はリポジトリに含めない）"
   },
   "boj_fof_list": {
     "url": "https://www.stat-search.boj.or.jp/info/FOFList.xlsx",
     "file": "data/raw/boj_fof_list.xlsx",
-    "retrieved_at": "2026-12-04T14:29:25+00:00",
+    "retrieved_at": "2026-12-04T14:30:37+00:00",
     "sha256": "9f9c563202815a9d3f99a32cee7cf28ba37cf55c4fd89967e4792dcf3cac36f8",
     "note": "日本銀行 資金循環統計 系列コード一覧"
   },
   "boj_fof_gov": {
     "url": "https://www.stat-search.boj.or.jp/info/fof.zip",
     "file": "data/raw/boj_fof_gov_netlending.csv",
-    "retrieved_at": "2026-12-04T14:29:26+00:00",
-    "sha256": "7942f02f6f2ed2cd713f5e3f7134a1aea294fc8955c757f04bc76d76853b098e",
+    "retrieved_at": "2026-12-04T14:30:39+00:00",
+    "sha256": "6bb046806da2472fdaf3887d95d27667820d3145b6c118a19fd2bae975fbda6f",
     "note": "fof.zip（ff_value.csv）から一般政府の資金過不足に該当する系列を抽出。単位：億円"
   },
   "cao_gdp": {
     "url": "https://www.esri.cao.go.jp/jp/sna/data/data_list/sokuhou/files/2026/qe263/tables/gaku-mg2631.csv",
     "file": "data/raw/cao_gdp_nominal_original_q.csv",
-    "retrieved_at": "2026-12-04T14:29:29+00:00",
+    "retrieved_at": "2026-12-04T14:30:41+00:00",
     "sha256": "ac01355fc8952906289676618b72f7d54f833b6a208699eba009d2e8fd5b0482",
     "note": "内閣府 四半期別GDP速報 名目原系列（掲載ページ：https://www.esri.cao.go.jp/jp/sna/data/data_list/sokuhou/files/2026/qe263/gdemenuja.html）"
   }
