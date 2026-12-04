@@ -1,4 +1,5 @@
-run at 2026-12-04T13:14:13+00:00
+run at 2026-12-04T13:19:28+00:00
+ESTAT_APP_ID length=19
 [e-Stat] estat_cpi_core_core: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
 [e-Stat] estat_cpi_long: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
 [e-Stat] estat_lfs_unemployment: STATUS=100 認証に失敗しました。アプリケーションIDを確認して下さい。
@@ -9,3 +10,16 @@ run at 2026-12-04T13:14:13+00:00
 [page] cao_getsurei_links: 149 file links
 [page] https://www5.cao.go.jp/keizai3/shihyo/index.html -> HTTP 200
 [page] cao_shihyo_links: 249 file links
+[page] https://www.stat.go.jp/data/cpi/longtime/index.html -> HTTP 404
+[page] stat_cpi_longtime_links: ERROR HTTPError: 404 Client Error: Not Found for url: https://www.stat.go.jp/data/cpi/longtime/index.html
+[page] https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-z.html -> HTTP 200
+[page] stat_cpi_monthly_links: 40 file links
+[page] https://www.stat.go.jp/data/cpi/1.html -> HTTP 200
+[page] stat_cpi_top_links: 70 file links
+[csv] preview_zmi2020aa_csv: 88 lines
+[csv] preview_tmi2025aa_csv: 29 lines
+[csv] preview_zmi2025aa_csv: 28 lines
+[page] https://www.stat-search.boj.or.jp/info/dload.html -> HTTP 200
+[page] boj_bulk_links: 22 file links
+[page] https://www.boj.or.jp/statistics/sj/index.htm -> HTTP 200
+[page] boj_sj_links: 7 file links

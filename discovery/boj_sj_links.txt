@@ -1,0 +1,7 @@
+https://www.boj.or.jp/statistics/sj/sjds.xlsx
+https://www.boj.or.jp/statistics/sj/sjfs.xlsx
+https://www.boj.or.jp/statistics/sj/sjfy.xlsx
+https://www.boj.or.jp/statistics/sj/sjlong.xlsx
+https://www.boj.or.jp/statistics/sj/sjmatu.xlsx
+https://www.boj.or.jp/statistics/sj/sjpen.xlsx
+https://www.boj.or.jp/statistics/sj/sjpre.xlsx
