@@ -1,9 +1,11 @@
-run at 2026-12-04T13:38:59+00:00
+run at 2026-12-04T13:40:15+00:00
 ESTAT_APP_ID length=40
 [e-Stat] estat_cpi_core_core: 3 tables
 [e-Stat] estat_cpi_long: STATUS=1 正常に終了しましたが、該当データはありませんでした。
 [e-Stat] estat_cpi_timeseries: STATUS=1 正常に終了しましたが、該当データはありませんでした。
 [e-Stat] estat_lfs_unemployment: 28 tables
+[meta] 0004052037: [('tab', '表章項目'), ('cat01', '2025年基準品目'), ('area', '地域（2025年基準）'), ('time', '時間軸（年・月）')]
+[meta] 0003427113: [('tab', '表章項目'), ('cat01', '2020年基準品目'), ('area', '地域（2020年基準）'), ('time', '時間軸（年・月）')]
 [page] https://www.boj.or.jp/research/research_data/gap/index.htm -> HTTP 200
 [page] boj_gap_links: 2 file links
 [excel] boj_gap_excel_preview: sheets=['data1', 'data2']
