@@ -77,6 +77,19 @@ def load_gov_net_lending() -> pd.Series:
     return pd.Series(pd.to_numeric(v["value"]).values, index=q, name="gov_net_lending_100m").sort_index()
 
 
+def load_import_price_q() -> pd.DataFrame:
+    """日本銀行 輸入物価指数（円ベース、総平均）：四半期平均と前年同期比"""
+    d = pd.read_csv(RAW / "boj_import_price_yen.csv", dtype=str)
+    d["value"] = pd.to_numeric(d["value"], errors="coerce")
+    d = d.dropna(subset=["value"]).drop_duplicates("period", keep="last")
+    m = pd.Series(d["value"].values, index=pd.PeriodIndex([p[:4] + "-" + p[4:] for p in d["period"]], freq="M")).sort_index()
+    grp = m.groupby(m.index.asfreq("Q"))
+    q = grp.mean()[grp.count() == 3]
+    out = pd.DataFrame({"import_price_yen": q, "import_price_yoy": (q / q.shift(4) - 1) * 100})
+    out.index.name = "quarter"
+    return out
+
+
 def main() -> None:
     cpi_m = load_cpi_monthly()
     cpi_m.to_csv(OUT / "cpi_monthly.csv", index_label="month")
@@ -99,6 +112,7 @@ def main() -> None:
     gdp4 = fis["gdp_nominal_bn"].rolling(4).sum()
     fis["gov_deficit_gdp"] = -nl4 / gdp4 * 100  # 正の値＝赤字
     df = df.join(fis, how="left")
+    df = df.join(load_import_price_q(), how="left")
 
     for name, start in TAX_HIKES.items():
         q0 = pd.Period(start, freq="M").asfreq("Q")

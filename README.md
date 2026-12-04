@@ -43,6 +43,7 @@ e-Stat API を使うため、リポジトリのシークレット `ESTAT_APP_ID`
 |---|---|---|
 | H2a | 分析済み | [reports/h2/results.md](reports/h2/results.md) |
 | H2b | 分析済み | [reports/h2/results.md](reports/h2/results.md) |
-| H1・H3・H4・H5 | 未着手 | — |
+| H5a・H5b | 分析済み | [reports/h5/results.md](reports/h5/results.md) |
+| H1・H3・H4 | 未着手 | — |
 
 詳細な定義と判定基準は [`PREREGISTRATION.md`](PREREGISTRATION.md) を参照してください。
