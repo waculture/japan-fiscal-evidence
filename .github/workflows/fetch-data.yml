@@ -1,0 +1,49 @@
+name: fetch-data
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 毎月26日 03:17 JST（前日18:17 UTC）。全国CPIの公表後、日銀需給ギャップの四半期更新も拾う
+    - cron: "17 18 25 * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetch_data.py"
+      - "scripts/build_dataset.py"
+      - "analysis/**"
+      - ".github/workflows/fetch-data.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Fetch raw data
+        env:
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+        run: python scripts/fetch_data.py || echo "fetch had errors (see data/raw/_last_run.txt)"
+      - name: Build dataset
+        run: |
+          if [ -f scripts/build_dataset.py ]; then python scripts/build_dataset.py; fi
+      - name: Run analyses
+        run: |
+          for f in analysis/*.py; do if [ -f "$f" ]; then python "$f"; fi; done
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data reports || true
+          git diff --cached --quiet || git commit -m "data: automated update"
+          git pull --rebase origin main
+          git push
