@@ -129,10 +129,71 @@ def fetch_boj_fof() -> None:
     (RAW / "boj_fof_listing.txt").write_text(listing + "\n\n--- head of first file ---\n" + head, encoding="utf-8")
 
 
+def fetch_boj_fof_gov() -> None:
+    """資金循環統計から一般政府の資金過不足に当たる系列を抜き出す。"""
+    import re
+    import zipfile
+
+    list_url = "https://www.stat-search.boj.or.jp/info/FOFList.xlsx"
+    r = requests.get(list_url, headers=UA, timeout=120)
+    r.raise_for_status()
+    lpath = RAW / "boj_fof_list.xlsx"
+    lpath.write_bytes(r.content)
+    record("boj_fof_list", list_url, lpath, "日本銀行 資金循環統計 系列コード一覧")
+
+    sheets = pd.read_excel(lpath, sheet_name=None, header=None, dtype=str)
+    hits = []
+    for sh, df in sheets.items():
+        for _, row in df.iterrows():
+            cells = [str(c) for c in row.tolist() if isinstance(c, str)]
+            joined = " | ".join(cells)
+            if "一般政府" in joined and "資金過不足" in joined:
+                codes = [c for c in cells if re.match(r"^FOF_", c.strip())]
+                hits.append({"sheet": sh, "codes": ";".join(codes), "text": joined[:400]})
+    hit_df = pd.DataFrame(hits)
+    hit_df.to_csv(RAW / "boj_fof_gov_candidates.csv", index=False, encoding="utf-8")
+    codes = {c for cs in hit_df.get("codes", []) for c in str(cs).split(";") if c}
+    print(f"candidate codes: {len(codes)}")
+
+    with zipfile.ZipFile(RAW / "boj_fof.zip") as z, z.open("ff_value.csv") as fh:
+        vals = pd.read_csv(fh, header=None, names=["code", "freq", "period", "value"], dtype=str, encoding="cp932")
+    sub = vals[vals["code"].isin(codes)]
+    path = RAW / "boj_fof_gov_netlending.csv"
+    sub.to_csv(path, index=False, encoding="utf-8")
+    record("boj_fof_gov", "https://www.stat-search.boj.or.jp/info/fof.zip", path,
+           "fof.zip（ff_value.csv）から一般政府の資金過不足に該当する系列を抽出。単位：億円")
+
+
+def fetch_cao_gdp() -> None:
+    """内閣府 四半期別GDP速報：名目・原系列（最新の公表）。"""
+    import re
+    from urllib.parse import urljoin
+
+    top = "https://www.esri.cao.go.jp/jp/sna/sokuhou/sokuhou_top.html"
+    t = requests.get(top, headers=UA, timeout=60)
+    t.raise_for_status()
+    t.encoding = t.apparent_encoding
+    menus = [urljoin(top, h) for h in re.findall(r'href="([^"]*gdemenuja\.html)"', t.text)]
+    if not menus:
+        raise RuntimeError("gdemenuja.html not found on sokuhou_top")
+    menu = menus[0]
+    m = requests.get(menu, headers=UA, timeout=60)
+    m.raise_for_status()
+    csvs = [urljoin(menu, h) for h in re.findall(r'href="([^"]*gaku-mg\d+\w*\.csv)"', m.text)]
+    if not csvs:
+        raise RuntimeError(f"gaku-mg*.csv not found on {menu}")
+    url = csvs[0]
+    r = requests.get(url, headers=UA, timeout=60)
+    r.raise_for_status()
+    path = RAW / "cao_gdp_nominal_original_q.csv"
+    path.write_bytes(r.content)
+    record("cao_gdp", url, path, f"内閣府 四半期別GDP速報 名目原系列（掲載ページ：{menu}）")
+
+
 def main() -> int:
     errors = []
     app_id = os.environ.get("ESTAT_APP_ID", "").strip()
-    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof)]
+    jobs = [("cpi", lambda: fetch_cpi(app_id)), ("boj_gap", fetch_boj_gap), ("boj_fof", fetch_boj_fof), ("boj_fof_gov", fetch_boj_fof_gov), ("cao_gdp", fetch_cao_gdp)]
     for name, job in jobs:
         try:
             job()
