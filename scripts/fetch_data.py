@@ -148,7 +148,7 @@ def fetch_boj_fof_gov() -> None:
             cells = [str(c) for c in row.tolist() if isinstance(c, str)]
             joined = " | ".join(cells)
             if "一般政府" in joined and "資金過不足" in joined:
-                codes = [c for c in cells if re.match(r"^FOF_", c.strip())]
+                codes = sorted({m for c in cells for m in re.findall(r"FOF_[A-Z0-9]+", c)})
                 hits.append({"sheet": sh, "codes": ";".join(codes), "text": joined[:400]})
     hit_df = pd.DataFrame(hits)
     hit_df.to_csv(RAW / "boj_fof_gov_candidates.csv", index=False, encoding="utf-8")
