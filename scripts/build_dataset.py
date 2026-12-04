@@ -42,6 +42,41 @@ def load_boj_gap() -> pd.DataFrame:
     return out
 
 
+def load_gdp_nominal() -> pd.Series:
+    """内閣府 名目GDP 原系列（四半期、10億円）"""
+    x = pd.read_csv(RAW / "cao_gdp_nominal_original_q.csv", header=None, encoding="cp932", dtype=str)
+    labels = x[0].fillna("").str.strip()
+    vals, idx, year = [], [], None
+    qmap = {"1- 3.": 1, "4- 6.": 2, "7- 9.": 3, "10-12.": 4}
+    for lab, v in zip(labels, x[1]):
+        lab = lab.replace("\u3000", " ")
+        if "/" in lab:
+            y, rest = lab.split("/", 1)
+            if not y.strip().isdigit():
+                continue
+            year, lab = int(y), rest.strip()
+        lab = lab.strip()
+        if year is None or lab not in qmap:
+            continue
+        num = pd.to_numeric(str(v).replace(",", "").strip(), errors="coerce")
+        if pd.isna(num):
+            continue
+        idx.append(pd.Period(f"{year}Q{qmap[lab]}", freq="Q"))
+        vals.append(num)
+        if lab == "10-12.":
+            pass
+    s = pd.Series(vals, index=pd.PeriodIndex(idx, freq="Q"), name="gdp_nominal_bn")
+    return s[~s.index.duplicated(keep="first")].sort_index()
+
+
+def load_gov_net_lending() -> pd.Series:
+    """日本銀行 資金循環統計：一般政府の資金過不足（四半期フロー、億円）"""
+    v = pd.read_csv(RAW / "boj_fof_gov_netlending.csv", dtype=str)
+    v = v[(v["code"] == "FOF_FFAF420L700") & (v["freq"] == "Q")]
+    q = pd.PeriodIndex([f"{p[:4]}Q{int(p[4:])}" for p in v["period"]], freq="Q")
+    return pd.Series(pd.to_numeric(v["value"]).values, index=q, name="gov_net_lending_100m").sort_index()
+
+
 def main() -> None:
     cpi_m = load_cpi_monthly()
     cpi_m.to_csv(OUT / "cpi_monthly.csv", index_label="month")
@@ -55,6 +90,15 @@ def main() -> None:
 
     gap = load_boj_gap()
     df = cpi_q.join(yoy).join(gap, how="left")
+
+    # 財政赤字の名目GDP比（直近4四半期の合計同士の比率。季節性を除くため）
+    gdp = load_gdp_nominal()
+    nl = load_gov_net_lending()
+    fis = pd.concat([nl, gdp], axis=1)
+    nl4 = fis["gov_net_lending_100m"].rolling(4).sum() / 10  # 億円→10億円
+    gdp4 = fis["gdp_nominal_bn"].rolling(4).sum()
+    fis["gov_deficit_gdp"] = -nl4 / gdp4 * 100  # 正の値＝赤字
+    df = df.join(fis, how="left")
 
     for name, start in TAX_HIKES.items():
         q0 = pd.Period(start, freq="M").asfreq("Q")
