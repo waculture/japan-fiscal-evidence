@@ -103,8 +103,30 @@ def dump_excel(url: str, fname: str) -> None:
         log(f"[excel] {fname}: ERROR {type(e).__name__}: {e}")
 
 
+def dump_csv(url: str, fname: str) -> None:
+    try:
+        r = requests.get(url, headers=UA, timeout=60)
+        r.raise_for_status()
+        for enc in ("cp932", "utf-8-sig", "utf-8"):
+            try:
+                txt = r.content.decode(enc)
+                break
+            except UnicodeDecodeError:
+                continue
+        lines = txt.splitlines()
+        head = "\n".join(lines[:25])
+        tail = "\n".join(lines[-3:])
+        (OUT / f"{fname}.txt").write_text(
+            f"source: {url}\nrows: {len(lines)}\n--- head ---\n{head}\n--- tail ---\n{tail}\n", encoding="utf-8"
+        )
+        log(f"[csv] {fname}: {len(lines)} lines")
+    except Exception as e:  # noqa: BLE001
+        log(f"[csv] {fname}: ERROR {type(e).__name__}: {e}")
+
+
 def main() -> int:
-    app_id = os.environ.get("ESTAT_APP_ID", "")
+    app_id = os.environ.get("ESTAT_APP_ID", "").strip()
+    log(f"ESTAT_APP_ID length={len(app_id)}")
     if not app_id:
         log("ESTAT_APP_ID is not set; e-Stat searches skipped")
     else:
@@ -123,6 +145,23 @@ def main() -> int:
     # 内閣府：GDPギャップ（月例経済報告・今週の指標）
     list_links("https://www5.cao.go.jp/keizai3/getsurei/getsurei-index.html", "cao_getsurei_links")
     list_links("https://www5.cao.go.jp/keizai3/shihyo/index.html", "cao_shihyo_links")
+
+    # 総務省統計局：消費者物価指数の配布ファイル（APIキー不要）
+    for page, name in [
+        ("https://www.stat.go.jp/data/cpi/longtime/index.html", "stat_cpi_longtime_links"),
+        ("https://www.stat.go.jp/data/cpi/sokuhou/tsuki/index-z.html", "stat_cpi_monthly_links"),
+        ("https://www.stat.go.jp/data/cpi/1.html", "stat_cpi_top_links"),
+    ]:
+        links = list_links(page, name, pattern=r"\.(xlsx?|csv|zip|html?)$")
+        for u in [x for x in links if x.lower().endswith(".csv")][:6]:
+            dump_csv(u, "preview_" + re.sub(r"\W+", "_", u.split("/")[-1]))
+
+    # 日本銀行：時系列統計の一括ダウンロード（資金循環など）
+    for page, name in [
+        ("https://www.stat-search.boj.or.jp/info/dload.html", "boj_bulk_links"),
+        ("https://www.boj.or.jp/statistics/sj/index.htm", "boj_sj_links"),
+    ]:
+        list_links(page, name, pattern=r"\.(xlsx?|csv|zip)$")
 
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     (OUT / "_log.txt").write_text(f"run at {stamp}\n" + "\n".join(LOG) + "\n", encoding="utf-8")
