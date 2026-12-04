@@ -1,6 +1,6 @@
 # H2a 結果：需給ギャップとインフレ
 
-自動生成：2026-12-04T13:51:34+00:00（`analysis/h2_output_gap_inflation.py`）
+自動生成：2026-12-04T13:52:36+00:00（`analysis/h2_output_gap_inflation.py`）
 
 判定基準は [`PREREGISTRATION.md`](../../PREREGISTRATION.md) の H2a に従います：需給ギャップ（4四半期前）の係数が正で、5%水準で有意なら「支持」。
 
@@ -23,7 +23,7 @@ Dep. Variable:                   infl   R-squared:                       0.905
 Model:                            OLS   Adj. R-squared:                  0.901
 Method:                 Least Squares   F-statistic:                     274.6
 Date:                Fri, 04 Dec 2026   Prob (F-statistic):           8.35e-83
-Time:                        22:51:34   Log-Likelihood:                -92.627
+Time:                        13:52:36   Log-Likelihood:                -92.627
 No. Observations:                 171   AIC:                             199.3
 Df Residuals:                     164   BIC:                             221.2
 Df Model:                           6                                         
